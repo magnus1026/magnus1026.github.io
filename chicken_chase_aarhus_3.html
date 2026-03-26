@@ -206,8 +206,8 @@
 
     <div class="bar-item" onclick="flyTo(0)"><div class="bar-num">1</div><div class="bar-info"><div class="bar-name">Kurts Mor</div><div class="bar-addr">Fredens Torv 7</div></div></div>
     <div class="bar-item" onclick="flyTo(1)"><div class="bar-num">2</div><div class="bar-info"><div class="bar-name">Vinstuen</div><div class="bar-addr">Fiskergyde 15</div></div></div>
-    <div class="bar-item" onclick="flyTo(2)"><div class="bar-num">3</div><div class="bar-info"><div class="bar-name">Casino Bar</div><div class="bar-addr">Skolegade 30</div></div></div>
-    <div class="bar-item" onclick="flyTo(3)"><div class="bar-num">4</div><div class="bar-info"><div class="bar-name">Hos Anders</div><div class="bar-addr">Frederiksgade 25</div></div></div>
+    <div class="bar-item" onclick="flyTo(2)"><div class="bar-num">3</div><div class="bar-info"><div class="bar-name">Cafe Smagløs</div><div class="bar-addr">Klostertorvet 7</div></div></div>
+    <div class="bar-item" onclick="flyTo(3)"><div class="bar-num">4</div><div class="bar-info"><div class="bar-name">Peter gift</div><div class="bar-addr">M. P. Bruuns Gade 28, C</div></div></div>
     <div class="bar-item" onclick="flyTo(4)"><div class="bar-num">5</div><div class="bar-info"><div class="bar-name">Lecoq</div><div class="bar-addr">Graven 14</div></div></div>
     <div class="bar-item" onclick="flyTo(5)"><div class="bar-num">6</div><div class="bar-info"><div class="bar-name">Café Under Masken</div><div class="bar-addr">Bispegade 3</div></div></div>
     <div class="bar-item" onclick="flyTo(6)"><div class="bar-num">7</div><div class="bar-info"><div class="bar-name">Hjorten</div><div class="bar-addr">Vesterbrogade 2</div></div></div>
@@ -222,17 +222,17 @@
 
 <script>
 const bars = [
-  { name: "Kurts Mor",           addr: "Fredens Torv 7",    lat: 56.15388, lng: 10.20943 },
-  { name: "Vinstuen",            addr: "Fiskergyde 15",     lat: 56.15521, lng: 10.20799 },
-  { name: "Casino Bar",          addr: "Skolegade 30",      lat: 56.15498, lng: 10.21157 },
-  { name: "Hos Anders",          addr: "Frederiksgade 25",  lat: 56.15551, lng: 10.20659 },
-  { name: "Lecoq",               addr: "Graven 14",         lat: 56.15868, lng: 10.21077 },
-  { name: "Café Under Masken",   addr: "Bispegade 3",       lat: 56.15768, lng: 10.21008 },
-  { name: "Hjorten",             addr: "Vesterbrogade 2",   lat: 56.15822, lng: 10.19782 },
-  { name: "Café Århus",          addr: "Nørre Allé 18",    lat: 56.16038, lng: 10.20756 },
-  { name: "Sherlock Holmes Pub", addr: "Frederiksgade 76A", lat: 56.15389, lng: 10.20319 },
-  { name: "Cirkuskroen",         addr: "Skovvejen 23",      lat: 56.16480, lng: 10.21707 },
-  { name: "Harmonien",           addr: "Mejlgade 109",      lat: 56.16317, lng: 10.21579 },
+  { name: "Kurts Mor",           addr: "Fredens Torv 7",      lat: 56.15388, lng: 10.20943 },
+  { name: "Vinstuen",            addr: "Fiskergyde 15",       lat: 56.15521, lng: 10.20799 },
+  { name: "Cafe Smagløs",        addr: "Klostertorvet 7",     lat: 56.1550, lng: 10.2050 },
+  { name: "Peter gift",          addr: "M. P. Bruuns Gade 28, C", lat: 56.1486, lng: 10.2044 },
+  { name: "Lecoq",               addr: "Graven 14",           lat: 56.15868, lng: 10.21077 },
+  { name: "Café Under Masken",   addr: "Bispegade 3",         lat: 56.15768, lng: 10.21008 },
+  { name: "Hjorten",             addr: "Vesterbrogade 2",     lat: 56.15822, lng: 10.19782 },
+  { name: "Café Århus",          addr: "Nørre Allé 18",      lat: 56.16038, lng: 10.20756 },
+  { name: "Sherlock Holmes Pub", addr: "Frederiksgade 76A",   lat: 56.15389, lng: 10.20319 },
+  { name: "Cirkuskroen",         addr: "Skovvejen 23",        lat: 56.16480, lng: 10.21707 },
+  { name: "Harmonien",           addr: "Mejlgade 109",        lat: 56.16317, lng: 10.21579 },
 ];
 
 const map = L.map('map').setView([56.1572, 10.2055], 15);
