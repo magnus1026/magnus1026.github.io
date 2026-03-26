@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐔 Chicken Chase — Aarhus</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --red: #E8322A;
+    --yellow: #F5C842;
+    --dark: #111010;
+    --off: #1a1918;
+    --text: #f0ece4;
+    --muted: #888480;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  header {
+    padding: 18px 28px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid #2a2826;
+    flex-shrink: 0;
+  }
+
+  .title-block h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(34px, 5vw, 68px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--yellow);
+  }
+  .title-block h1 span { color: var(--red); }
+  .title-block p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .rules-block {
+    background: var(--off);
+    border: 1px solid #2f2d2b;
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .rules-block h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    color: var(--red);
+    letter-spacing: 1px;
+    margin-bottom: 7px;
+  }
+  .rules-block ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .rules-block li {
+    font-size: 13px;
+    color: var(--muted);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.4;
+  }
+  .rules-block li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--yellow);
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  #map {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .leaflet-tile { filter: invert(1) hue-rotate(180deg) saturate(0.6) brightness(0.88); }
+  .leaflet-container { background: #111; }
+
+  .sidebar {
+    overflow-y: auto;
+    background: var(--off);
+    border-left: 1px solid #2a2826;
+  }
+  .sidebar::-webkit-scrollbar { width: 3px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #333; }
+
+  .sidebar-header {
+    padding: 14px 16px 8px;
+    border-bottom: 1px solid #2a2826;
+    position: sticky;
+    top: 0;
+    background: var(--off);
+    z-index: 10;
+  }
+  .sidebar-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+  .sidebar-header span { font-size: 11px; color: var(--muted); }
+
+  .bar-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 11px 16px;
+    border-bottom: 1px solid #1f1e1c;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+  .bar-item:hover { background: #252321; }
+
+  .bar-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--red);
+    min-width: 24px;
+    text-align: right;
+    padding-top: 1px;
+  }
+  .bar-info { flex: 1; }
+  .bar-name { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .bar-addr { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .bar-tag {
+    display: inline-block;
+    margin-top: 3px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .tag-gold { background: rgba(245,200,66,0.15); color: var(--yellow); }
+  .tag-red  { background: rgba(232,50,42,0.15);  color: var(--red); }
+  .tag-gray { background: rgba(136,132,128,0.15); color: var(--muted); }
+
+  footer {
+    text-align: center;
+    padding: 7px;
+    font-size: 10px;
+    color: #333;
+    border-top: 1px solid #1f1e1c;
+    flex-shrink: 0;
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 650px) {
+    body { overflow: auto; height: auto; }
+    .main { grid-template-columns: 1fr; grid-template-rows: 340px auto; }
+    #map { height: 340px; }
+    .sidebar { border-left: none; border-top: 1px solid #2a2826; }
+    header { flex-direction: column; align-items: flex-start; }
+    .rules-block { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>CHICKEN <span>CHASE</span></h1>
+    <p>Aarhus Indre By &nbsp;·&nbsp; 11 bodegarier</p>
+  </div>
+  <div class="rules-block">
+    <h3>Regler</h3>
+    <ul>
+      <li>2 kyllinger sætter sig på én af stederne</li>
+      <li>Alle steder på listen er gyldige</li>
+    </ul>
+  </div>
+</header>
+
+<div class="main">
+  <div id="map"></div>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Gyldige bodegarier</h2>
+      <span>Klik på et sted for at zoome ind</span>
+    </div>
+
+    <div class="bar-item" onclick="flyTo(0)"><div class="bar-num">1</div><div class="bar-info"><div class="bar-name">Kurts Mor</div><div class="bar-addr">Fredens Torv 7</div></div></div>
+    <div class="bar-item" onclick="flyTo(1)"><div class="bar-num">2</div><div class="bar-info"><div class="bar-name">Vinstuen</div><div class="bar-addr">Fiskergyde 15</div></div></div>
+    <div class="bar-item" onclick="flyTo(2)"><div class="bar-num">3</div><div class="bar-info"><div class="bar-name">Casino Bar</div><div class="bar-addr">Skolegade 30</div></div></div>
+    <div class="bar-item" onclick="flyTo(3)"><div class="bar-num">4</div><div class="bar-info"><div class="bar-name">Hos Anders</div><div class="bar-addr">Frederiksgade 25</div></div></div>
+    <div class="bar-item" onclick="flyTo(4)"><div class="bar-num">5</div><div class="bar-info"><div class="bar-name">Lecoq</div><div class="bar-addr">Graven 14</div></div></div>
+    <div class="bar-item" onclick="flyTo(5)"><div class="bar-num">6</div><div class="bar-info"><div class="bar-name">Café Under Masken</div><div class="bar-addr">Bispegade 3</div></div></div>
+    <div class="bar-item" onclick="flyTo(6)"><div class="bar-num">7</div><div class="bar-info"><div class="bar-name">Hjorten</div><div class="bar-addr">Vesterbrogade 2</div></div></div>
+    <div class="bar-item" onclick="flyTo(7)"><div class="bar-num">8</div><div class="bar-info"><div class="bar-name">Café Århus</div><div class="bar-addr">Nørre Allé 18</div></div></div>
+    <div class="bar-item" onclick="flyTo(8)"><div class="bar-num">9</div><div class="bar-info"><div class="bar-name">Sherlock Holmes Pub</div><div class="bar-addr">Frederiksgade 76A</div></div></div>
+    <div class="bar-item" onclick="flyTo(9)"><div class="bar-num">10</div><div class="bar-info"><div class="bar-name">Cirkuskroen</div><div class="bar-addr">Skovvejen 23</div></div></div>
+    <div class="bar-item" onclick="flyTo(10)"><div class="bar-num">11</div><div class="bar-info"><div class="bar-name">Harmonien</div><div class="bar-addr">Mejlgade 109</div></div></div>
+  </div>
+</div>
+
+<footer>CHICKEN CHASE AARHUS &nbsp;·&nbsp; GOD JAGT 🐔</footer>
+
+<script>
+const bars = [
+  { name: "Kurts Mor",           addr: "Fredens Torv 7",    lat: 56.15388, lng: 10.20943 },
+  { name: "Vinstuen",            addr: "Fiskergyde 15",     lat: 56.15521, lng: 10.20799 },
+  { name: "Casino Bar",          addr: "Skolegade 30",      lat: 56.15498, lng: 10.21157 },
+  { name: "Hos Anders",          addr: "Frederiksgade 25",  lat: 56.15551, lng: 10.20659 },
+  { name: "Lecoq",               addr: "Graven 14",         lat: 56.15868, lng: 10.21077 },
+  { name: "Café Under Masken",   addr: "Bispegade 3",       lat: 56.15768, lng: 10.21008 },
+  { name: "Hjorten",             addr: "Vesterbrogade 2",   lat: 56.15822, lng: 10.19782 },
+  { name: "Café Århus",          addr: "Nørre Allé 18",    lat: 56.16038, lng: 10.20756 },
+  { name: "Sherlock Holmes Pub", addr: "Frederiksgade 76A", lat: 56.15389, lng: 10.20319 },
+  { name: "Cirkuskroen",         addr: "Skovvejen 23",      lat: 56.16480, lng: 10.21707 },
+  { name: "Harmonien",           addr: "Mejlgade 109",      lat: 56.16317, lng: 10.21579 },
+];
+
+const map = L.map('map').setView([56.1572, 10.2055], 15);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors',
+  maxZoom: 19
+}).addTo(map);
+
+function makeIcon(num) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:30px;height:30px;border-radius:50%;background:#E8322A;border:2px solid #F5C842;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:13px;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.7)">${num}</div>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    popupAnchor: [0, -18]
+  });
+}
+
+const markers = bars.map((b, i) => {
+  const m = L.marker([b.lat, b.lng], { icon: makeIcon(i + 1) }).addTo(map);
+  m.bindPopup(`<div style="font-family:sans-serif;min-width:120px"><b style="font-size:13px">${i+1}. ${b.name}</b><br><span style="font-size:11px;color:#666">${b.addr}</span></div>`);
+  return m;
+});
+
+function flyTo(i) {
+  map.flyTo([bars[i].lat, bars[i].lng], 17, { duration: 0.7 });
+  setTimeout(() => markers[i].openPopup(), 750);
+}
+</script>
+</body>
+</html>
